@@ -1,5 +1,8 @@
 # WastickerManager app
 
+## DO BEFORE PRODUCTION
+Change name to *Slickpack: Sticker Maker* to avoid trademark issues with WhatsApp
+
 ## Run the app
 
 ### uv
