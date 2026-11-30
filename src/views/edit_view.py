@@ -1,4 +1,5 @@
 import flet as ft
+import uuid
 
 from colors import Terminal as ttc
 from colors import WhatsApp as wac
@@ -247,8 +248,12 @@ class EditView(BaseView):
         print(f"{ttc.RED}[EditView], self.pack is None")
         return
 
-      #TODO: add proper implementation of ID
-      self.pack["ID"] = "YE ID"
+      print(self.app.total_stickers)
+      self.pack["stickers"][self.app.total_stickers] = uuid.uuid4()
+      self.app.total_stickers += 1
+      print(self.app.total_stickers)
+      for k, v in self.pack["stickers"].items():
+        print(f"{k}, {v}")
     except RuntimeError:
       print(f"{ttc.RED}[EditView] RuntimeError, skipping file picker{ttc.RESET}")
       self.page.show_dialog(ft.SnackBar(ft.Text("Failed to open image picker.")))

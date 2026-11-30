@@ -87,7 +87,8 @@ class AppMain:
         "cover": cover_path,
         "name": name.value.strip(),
         "author": author.value.strip() or "Unknown",
-        "date": datetime.now()
+        "date": datetime.now(),
+        "stickers": {}
       })
       self.total_packs += 1
 
