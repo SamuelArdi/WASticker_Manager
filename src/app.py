@@ -1,15 +1,25 @@
+import sys
 from datetime import datetime
 from urllib.parse import urlparse
 
 import flet as ft
 
+from colors import Terminal as ttc
 from native_loader import lib
 from views import EditView, HomeView, SettingsView
 
 if lib is None:
-  print("Running without native backend")
+  print(f"{ttc.RED}Failed to find native backend (native.dll).{ttc.RESET}")
+  sys.exit() # system exits as native.dll is a core component
 
 class AppMain:
+
+  MAX_PACKS: int = 25
+  MAX_STICKERS: int = 30
+
+  total_packs: int = 0
+  total_stickers: int = 0
+
   def __init__(self, page: ft.Page):
     self.page = page
 
@@ -33,6 +43,10 @@ class AppMain:
 
   # ---------------------------------------------------- dialog: create pack
   def create_pack(self, e: ft.Event[ft.Button] | None = None):
+    if self.total_packs >= self.MAX_PACKS:
+      self.page.show_dialog(ft.SnackBar(ft.Text("You've reached the maximum amount of packs available.")))
+      return
+
     name = ft.TextField(label="Pack name", autofocus=True)
     author = ft.TextField(label="Author")
     cover_path: str | None = None
@@ -63,13 +77,20 @@ class AppMain:
         name.update()
         return
 
+      if len(name.value) < 3:
+        name.error = "Pack name cannot be shorter than 3"
+        name.update()
+        return
+
       self.packs.append({
-        "id": max((p["id"] for p in self.packs), default=-1) + 1,
+        "id": self.total_packs,
         "cover": cover_path,
         "name": name.value.strip(),
         "author": author.value.strip() or "Unknown",
-        "date": datetime.now()
+        "date": datetime.now(),
+        "stickers": {}
       })
+      self.total_packs += 1
 
       #TODO: add save_packs()
 

@@ -9,7 +9,11 @@ except locale.Error:
   pass
 
 def main(page: ft.Page):
-  #TODO: remove before prod
+  #TODO: LASTLY BEFORE PROD CHANGE NAME TO
+  # Slickpack: Sticker Maker
+  # Unless a trademark issue is okay
+
+  #TODO: remove before prod or testing on android
   import sys, os
   if sys.platform != "web" and not os.environ.get("FLET_DEV_MODE"):
     page.window.width = 378

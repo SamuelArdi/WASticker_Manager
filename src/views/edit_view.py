@@ -1,6 +1,8 @@
 import flet as ft
+import uuid
 
-import colors as wac
+from colors import Terminal as ttc
+from colors import WhatsApp as wac
 from views.base import BaseView
 
 
@@ -16,11 +18,16 @@ class EditView(BaseView):
     except (ValueError, TypeError):
       self.pack_id = None
 
-    self.pack = next(
+    self.pack: dict | None = next(
       (p for p in app.packs if p["id"] == self.pack_id), None
     ) if self.pack_id is not None else None
 
     self._pending_cover = self.pack.get("cover") if self.pack else None
+
+    self.stickers = ft.Row(
+      spacing=12,
+      wrap=True,
+    )
 
   # ---------------------------------------------------- build
   def build(self) -> ft.View:
@@ -43,7 +50,7 @@ class EditView(BaseView):
           src=self.pack["cover"],
           width=96,
           height=96,
-          fit=ft.BoxFit.COVER,
+          fit=ft.BoxFit.FILL,
           border_radius=8
         )
         if self.pack.get("cover")
@@ -120,6 +127,13 @@ class EditView(BaseView):
           )
         ]
       ),
+      floating_action_button=ft.FloatingActionButton(
+        icon=ft.Icons.ADD,
+        foreground_color=wac.TEA_GREEN,
+        bgcolor=wac.WA_LIGHT_GREEN,
+        content=ft.Text("Add Sticker"),
+        on_click=self.create_sticker
+      ),
       controls=[
         ft.SafeArea(
           ft.Column(
@@ -138,7 +152,10 @@ class EditView(BaseView):
                 ]),
               ], alignment=ft.MainAxisAlignment.CENTER),
 
-              #TODO: work on this tomorrow
+              #TODO: fix the damn centering
+              #NOTE: adding wrap to Row breaks the fucking thing
+              ft.Container(height=10),
+              self.stickers,
 
               # delete pack button
               ft.Container(height=24),
@@ -152,7 +169,8 @@ class EditView(BaseView):
               ], alignment=ft.MainAxisAlignment.END)
             ],
             tight=True,
-            spacing=12
+            spacing=12,
+            scroll=ft.ScrollMode.AUTO
           ),
           expand=True
         )
@@ -177,3 +195,62 @@ class EditView(BaseView):
         )
       ]
     )
+
+  # ---------------------------------------------------- create sticker
+  #TODO: fix sticker not filling the container
+  async def create_sticker(self, e: ft.Event[ft.Button] | None = None):
+    if self.app.total_stickers >= self.app.MAX_STICKERS:
+      self.page.show_dialog(ft.SnackBar(ft.Text("You've reached the maximum amount of stickers available.")))
+      return
+
+    def add_sticker(image_path: str):
+      self.stickers.controls.append(
+        ft.Container(
+          width=96, height=96,
+          blend_mode=ft.BlendMode.CLEAR,
+          border=ft.Border.all(1),
+          border_radius=6,
+          content=ft.Stack(
+            clip_behavior=ft.ClipBehavior.NONE,
+            controls=[
+              #TODO: find a way to make the image fit to the box better
+              ft.Image(
+                src=image_path,
+                error_content=ft.Icon(ft.Icons.IMAGE),
+                fit=ft.BoxFit.FILL
+              ),
+              ft.Row(
+                alignment=ft.MainAxisAlignment.END,
+                controls=[
+                  ft.IconButton(
+                    ft.Icons.MORE_HORIZ,
+                    icon_size=24,
+                    bgcolor=wac.TEA_GREEN,
+                  )
+                ]
+              )
+            ]
+          )
+        )
+      )
+
+    try:
+      image = await ft.FilePicker().pick_files(
+        dialog_title="Select an image",
+        file_type=ft.FilePickerFileType.IMAGE,
+        allow_multiple=False
+      )
+      if image and image[0].path:
+        add_sticker(image[0].path)
+      else:
+        self.page.show_dialog(ft.SnackBar(ft.Text("Failed to add image as sticker.")))
+
+      if self.pack is None:
+        print(f"{ttc.RED}[EditView], self.pack is None")
+        return
+
+      self.pack["stickers"][self.app.total_stickers] = uuid.uuid4()
+      self.app.total_stickers += 1
+    except RuntimeError:
+      print(f"{ttc.RED}[EditView] RuntimeError, skipping file picker{ttc.RESET}")
+      self.page.show_dialog(ft.SnackBar(ft.Text("Failed to open image picker.")))
