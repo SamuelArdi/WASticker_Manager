@@ -213,6 +213,7 @@ class EditView(BaseView):
           content=ft.Stack(
             clip_behavior=ft.ClipBehavior.NONE,
             controls=[
+              #TODO: find a way to make the image fit to the box better
               ft.Image(
                 src=image_path,
                 error_content=ft.Icon(ft.Icons.IMAGE),
@@ -248,12 +249,8 @@ class EditView(BaseView):
         print(f"{ttc.RED}[EditView], self.pack is None")
         return
 
-      print(self.app.total_stickers)
       self.pack["stickers"][self.app.total_stickers] = uuid.uuid4()
       self.app.total_stickers += 1
-      print(self.app.total_stickers)
-      for k, v in self.pack["stickers"].items():
-        print(f"{k}, {v}")
     except RuntimeError:
       print(f"{ttc.RED}[EditView] RuntimeError, skipping file picker{ttc.RESET}")
       self.page.show_dialog(ft.SnackBar(ft.Text("Failed to open image picker.")))
